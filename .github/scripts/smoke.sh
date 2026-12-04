@@ -17,6 +17,9 @@ cleanup() {
 trap cleanup EXIT
 
 "${compose[@]}" up --wait --wait-timeout 60
+redis_container=$("${compose[@]}" ps -q redis)
+docker inspect "$redis_container" --format '{{json .Mounts}}' \
+    | jq -e 'any(.[]; .Type == "volume" and .Destination == "/data")'
 endpoint="http://$("${compose[@]}" port uniqush 9898)"
 expected_version=$(docker image inspect "$UNIQUSH_IMAGE" --format '{{range .Config.Env}}{{println .}}{{end}}' \
     | sed -n 's/^UNIQUSH_VERSION=//p')

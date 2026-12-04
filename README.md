@@ -18,7 +18,7 @@ curl -fsS http://127.0.0.1:9898/health
 
 Compose starts Redis before Uniqush. `/health` confirms that Uniqush can reach Redis. Set `UNIQUSH_IMAGE` to deploy a different tag or digest. The existing Compose port binding is `9898:9898` when `UNIQUSH_PORT_BINDING` is unset. Bind it to loopback as in the example, or use a private network and an HTTPS gateway when clients need remote access. The API accepts unauthenticated requests until `token_file` is configured. [Upstream authentication guide](https://github.com/uniqush/uniqush-push/blob/2.12.0/docs/api.md#authentication)
 
-Redis stores data in `/data` in its Docker volume. Use `docker compose stop` to stop the stack and retain the containers and their volume mounts. For a durable deployment, explicitly mount a named volume at `/data` or use an external Redis instance. Back up the current Redis data and keep its volume attached when upgrading an existing deployment.
+Compose mounts an anonymous Docker volume at Redis’s `/data` to preserve the legacy storage layout. Use `docker compose stop` to stop the stack and retain the containers and their volume mounts. For a durable deployment, explicitly mount a named volume at `/data` or use an external Redis instance. Back up the current Redis data and keep its volume attached when upgrading an existing deployment.
 
 ## Run with Docker
 
