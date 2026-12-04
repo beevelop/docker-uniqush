@@ -1,13 +1,20 @@
-uniqush:
-  container_name: uniqush-server
-  image: beevelop/uniqush
-  links:
-    - redis
-  ports:
-    - "9898:9898"
-  restart: always
+services:
+  uniqush:
+    container_name: uniqush-server
+    image: ${UNIQUSH_IMAGE:-beevelop/uniqush:latest}
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "${UNIQUSH_PORT_BINDING:-9898:9898}"
+    restart: always
 
-redis:
-  container_name: uniqush-redis
-  image: redis:alpine
-  restart: always
+  redis:
+    container_name: uniqush-redis
+    image: redis:8.8.4-alpine@sha256:1273af45b299d2b8b60d0e400d90aa6c2c5b1794f01d6a7ca60ff3ba6e65efb5
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 5
+    restart: always
