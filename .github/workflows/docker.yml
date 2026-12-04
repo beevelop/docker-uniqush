@@ -29,6 +29,8 @@ jobs:
   main:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.release.outputs.digest }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,12 +83,40 @@ jobs:
           provenance: mode=min
           sbom: true
 
-      - name: Report critical and high CVEs with Docker Scout
-        if: env.PUBLISH == 'true'
-        continue-on-error: true
-        uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1.30.0
+  scan:
+    name: Scan published image
+    needs: main
+    if: github.event_name != 'pull_request' && needs.main.outputs.digest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          command: cves
-          image: ${{ env.IMAGE }}@${{ steps.release.outputs.digest }}
-          only-severities: critical,high
-          exit-code: false
+          persist-credentials: false
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Scan the published digest
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          image-ref: ${{ env.IMAGE }}@${{ needs.main.outputs.digest }}
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          limit-severities-for-sarif: 'true'
+          exit-code: '0'
+          format: sarif
+          output: scan.sarif
+
+      - name: Upload scan results
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: scan.sarif
