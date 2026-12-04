@@ -11,7 +11,7 @@ services:
 
   redis:
     container_name: uniqush-redis
-    image: redis:8.8.4-alpine@sha256:1273af45b299d2b8b60d0e400d90aa6c2c5b1794f01d6a7ca60ff3ba6e65efb5
+    image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s

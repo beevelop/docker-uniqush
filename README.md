@@ -24,7 +24,7 @@ Redis stores data in `/data` in its Docker volume. Use `docker compose stop` to 
 
 ```sh
 docker network create uniqush
-docker run -d --name redis --network uniqush -v uniqush-data:/data redis:8.8.4-alpine
+docker run -d --name redis --network uniqush -v uniqush-data:/data redis:8.12.0-alpine
 docker run -d --name uniqush --network uniqush -p 127.0.0.1:9898:9898 beevelop/uniqush
 ```
 

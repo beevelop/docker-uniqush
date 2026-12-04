@@ -21,7 +21,8 @@ endpoint="http://$("${compose[@]}" port uniqush 9898)"
 expected_version=$(docker image inspect "$UNIQUSH_IMAGE" --format '{{range .Config.Env}}{{println .}}{{end}}' \
     | sed -n 's/^UNIQUSH_VERSION=//p')
 [[ -n "$expected_version" ]]
-[[ $(curl --noproxy '*' -fsS --max-time 10 "$endpoint/version") == "uniqush-push $expected_version" ]]
+http_version=$(curl --noproxy '*' -fsS --max-time 10 "$endpoint/version")
+[[ ${http_version%$'\r'} == "uniqush-push $expected_version" ]]
 curl --noproxy '*' -fsS --max-time 10 "$endpoint/health" \
     | jq -e --arg version "uniqush-push $expected_version" \
         '.status == "ok" and .database == "ok" and .version == $version'
