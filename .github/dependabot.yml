@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    assignees:
+      - "beevelop"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
     groups:
       github-actions:
         patterns: ['*']
@@ -11,6 +16,11 @@ updates:
     directory: /
     schedule:
       interval: daily
+    assignees:
+      - "beevelop"
+    commit-message:
+      prefix: "build"
+      include: "scope"
     cooldown:
       exclude:
         - beevelop/base
@@ -21,6 +31,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    assignees:
+      - "beevelop"
+    commit-message:
+      prefix: "build"
+      include: "scope"
     ignore:
       - dependency-name: redis
         update-types: [version-update:semver-major]
