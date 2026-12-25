@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     && CGO_ENABLED=0 GOOS="$TARGETOS" GOARCH="$TARGETARCH" \
         go build -mod=readonly -trimpath -ldflags='-s -w' -o /out/uniqush-push .
 
-FROM beevelop/base:latest@sha256:de370bb67b09f78ac9fe6f98de2c57f13c8a3c8c2fa289a23378fa259d076f60
+FROM beevelop/base:latest@sha256:70cb0ce4dde8f4f1711bd756a00f27595ac3c3c18ab7db4aea0e239df107d1be
 
 LABEL org.opencontainers.image.source="https://github.com/beevelop/docker-uniqush" \
       org.opencontainers.image.description="Uniqush push notification server with Redis storage"
